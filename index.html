@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compass</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#070b12;color:#e5edf7;padding:92px 16px 32px}
+h1{font-size:22px;margin:0}.sub{color:#8fa3b8;font-size:13px;margin:4px 0 14px}
+.card{background:#0e1622;border:1px solid #1e2c3f;border-radius:20px;padding:16px;margin-bottom:14px}
+#dialWrap{position:relative;width:min(86vw,380px);aspect-ratio:1;margin:6px auto}
+#rose{position:absolute;inset:0;transition:transform .12s linear}
+#needle{position:absolute;left:50%;top:2%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #f43f5e;z-index:2}
+#big{font-size:52px;font-weight:800;text-align:center;line-height:1}
+#cardinal{text-align:center;font-size:20px;color:#38bdf8;font-weight:700;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#0e1622;border:1px solid #1e2c3f;border-radius:16px;padding:12px;text-align:center}
+.stat .l{font-size:11px;letter-spacing:.08em;color:#8fa3b8}.stat .v{font-size:20px;font-weight:700;margin-top:4px}
+button{background:#12314d;color:#e5edf7;border:1px solid #2563eb;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;width:100%;margin-top:10px}
+button.secondary{background:#0e1622;border-color:#334155}
+.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{background:#0284c7}
+.stale{opacity:.45}
+#cal{display:none}#cal.open{display:block}
+#fig8{font-size:64px;text-align:center;animation:fig8 2.4s ease-in-out infinite}
+@keyframes fig8{0%,100%{transform:translate(-46px,10px) rotate(-18deg)}25%{transform:translate(0,-14px) rotate(0)}50%{transform:translate(46px,10px) rotate(18deg)}75%{transform:translate(0,-14px) rotate(0)}}
+ol{line-height:1.55;padding-left:22px}.note{color:#8fa3b8;font-size:13px;line-height:1.5}
+#status{text-align:center;color:#fbbf24;min-height:20px;font-size:14px}
+</style></head><body>
+<h1>🧭 Compass <span style="font-size:12px;color:#8fa3b8">v1.0.0</span></h1>
+<p class="sub">Ad-free heading dial · tailnet only · no account, no ads</p>
+<div class="card" id="mainCard">
+<div id="dialWrap"><div id="needle"></div><svg id="rose" viewBox="0 0 200 200"></svg></div>
+<div id="big">—°</div><div id="cardinal">Tap Start</div><div id="status"></div>
+<div class="seg"><button id="btnMag" class="on">Magnetic</button><button id="btnTrue">True (est.)</button></div>
+<button id="start">Start compass</button>
+<button id="calBtn" class="secondary">Calibrate (figure-8)</button>
+</div>
+<div class="card" id="cal"><div id="fig8">∞</div><h2 style="text-align:center;margin:4px">Figure-8 calibration</h2>
+<ol><li>Move away from cars, speakers, magnets, and metal cases if you can.</li>
+<li>Hold the phone flat, screen up.</li><li>Wave it in a slow figure-8 (∞) — tilt and roll as you go, like stirring a big pot.</li>
+<li>Do 3–4 full loops, about 15–20 seconds. Rotate your whole body once, too.</li>
+<li>Watch Accuracy below: smaller ± is better. Under ±15° is usable; under ±10° is good.</li></ol>
+<p class="note">iOS recalibrates the magnetometer itself during this motion — there's no "save" button. If accuracy stays poor, repeat outdoors away from metal.</p>
+<button id="calDone" class="secondary">Done</button></div>
+<div class="grid">
+<div class="stat"><div class="l">ACCURACY</div><div class="v" id="acc">—</div></div>
+<div class="stat"><div class="l">SOURCE</div><div class="v" id="src" style="font-size:15px">—</div></div>
+<div class="stat"><div class="l">MAGNETIC</div><div class="v" id="mag">—</div></div>
+<div class="stat"><div class="l">TRUE (EST.)</div><div class="v" id="tru">—</div></div>
+<div class="stat"><div class="l">DECLINATION</div><div class="v" id="dec">—</div></div>
+<div class="stat"><div class="l">GPS COURSE</div><div class="v" id="course">—</div></div>
+<div class="stat"><div class="l">GPS ACCURACY</div><div class="v" id="gpsacc">—</div></div>
+<div class="stat"><div class="l">GPS SIGNAL</div><div class="v" id="gpssig">—</div></div>
+</div>
+<p class="note" style="margin-top:14px">True heading = magnetic + local declination (east positive), estimated from your GPS position (CONUS fit, ~±2°) — not survey grade. GPS course is your direction of travel (true), only meaningful while moving. GPS signal bars are inferred from horizontal accuracy and fix freshness — iOS web does not expose satellite count or per-satellite signal, so this is an honest proxy, not a satellite meter. Last reading stays shown (dimmed) if updates pause — never a fake 0°.</p>
+<script>
+const $=id=>document.getElementById(id);
+let mode='mag',magHeading=null,accuracy=null,decl=null,lastAt=0,smoothed=null;
+// build rose
+(function(){const svg=$('rose');let h='<circle cx="100" cy="100" r="96" fill="#f8fafc" stroke="#1e293b" stroke-width="5"/>';
+for(let d=0;d<360;d+=5){const a=d*Math.PI/180,maj=d%45===0,mid=d%15===0,r1=maj?74:(mid?80:86);
+h+=`<line x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+92*Math.sin(a)}" y2="${100-92*Math.cos(a)}" stroke="#0f172a" stroke-width="${maj?3:1.4}"/>`;}
+[['N',0,'#e11d48',24],['NE',45,'#0f172a',15],['E',90,'#0f172a',20],['SE',135,'#0f172a',15],['S',180,'#0f172a',20],['SW',225,'#0f172a',15],['W',270,'#0f172a',20],['NW',315,'#0f172a',15]].forEach(([t,d,c,s])=>{const a=d*Math.PI/180;
+h+=`<text x="${100+60*Math.sin(a)}" y="${100-60*Math.cos(a)+s/3}" text-anchor="middle" font-size="${s}" font-weight="800" fill="${c}">${t}</text>`;});
+h+='<circle cx="100" cy="100" r="7" fill="#e11d48"/>';svg.innerHTML=h;})();
+const card16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cardinal=d=>card16[Math.round(((d%360)+360)%360/22.5)%16];
+const norm=d=>((d%360)+360)%360;
+// CONUS declination estimate (deg, east +), linear fit to 2025 values:
+// Hudsonville MI ~-6, NYC ~-13, Denver ~+8, Seattle ~+15. Good to ~2 deg in CONUS.
+function declEst(lat,lon){return -5 -0.58*(lon+87) + 0.05*(lat-40);}
+function render(){if(magHeading==null)return;
+const tru=decl==null?null:norm(magHeading+decl);
+const show=mode==='true'&&tru!=null?tru:magHeading;
+if(smoothed==null)smoothed=show;let diff=((show-smoothed+540)%360)-180;smoothed=norm(smoothed+diff*0.35);
+$('rose').style.transform=`rotate(${-smoothed}deg)`;
+$('big').textContent=Math.round(show)+'°';$('cardinal').textContent=cardinal(show)+(mode==='true'?' · true':' · magnetic');
+$('mag').textContent=Math.round(magHeading)+'° '+cardinal(magHeading);
+$('tru').textContent=tru==null?'need GPS':Math.round(tru)+'° '+cardinal(tru);
+$('dec').textContent=decl==null?'—':(decl>=0?'+':'')+decl.toFixed(1)+'°';
+$('acc').textContent=accuracy==null||accuracy<0?'unknown':'±'+Math.round(accuracy)+'°';
+$('mainCard').classList.remove('stale');}
+setInterval(()=>{if(lastAt&&Date.now()-lastAt>2500){$('mainCard').classList.add('stale');$('status').textContent='Waiting for fresh heading — showing last reading';}},1000);
+function onOrient(e){let h=null,src=null;
+if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading;src='iOS compass';accuracy=e.webkitCompassAccuracy;}
+else if(e.absolute&&typeof e.alpha==='number'){h=norm(360-e.alpha);src='absolute orientation';}
+else if(typeof e.alpha==='number'){h=norm(360-e.alpha);src='orientation (relative)';}
+if(h==null)return;magHeading=norm(h);lastAt=Date.now();$('status').textContent='';$('src').textContent=src;render();}
+async function start(){
+try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('status').textContent='Motion permission denied — allow it to use the compass.';return;}}}catch(err){$('status').textContent='Permission error: '+err.message;return;}
+window.addEventListener('deviceorientationabsolute',onOrient,true);
+window.addEventListener('deviceorientation',onOrient,true);
+$('start').textContent='Compass running';$('status').textContent='Move the phone a little if the dial has not woken up.';
+if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{
+decl=declEst(p.coords.latitude,p.coords.longitude);
+const accM=p.coords.accuracy,ageS=Math.max(0,(Date.now()-p.timestamp)/1000);
+$('gpsacc').textContent=accM==null?'—':'±'+Math.round(accM*3.28084)+' ft';
+let bars=accM==null?0:accM<=5?5:accM<=10?4:accM<=20?3:accM<=50?2:1;
+if(ageS>15)bars=Math.max(0,bars-2);else if(ageS>8)bars=Math.max(0,bars-1);
+$('gpssig').textContent='▁▂▄▆█'.slice(0,bars)+'░'.repeat(5-bars)+' '+bars+'/5';
+$('course').textContent=(p.coords.heading==null||isNaN(p.coords.heading))?'— (move)':Math.round(p.coords.heading)+'° '+cardinal(p.coords.heading);
+render();},()=>{$('course').textContent='no GPS';},{enableHighAccuracy:true,maximumAge:5000});
+try{await navigator.wakeLock.request('screen');}catch(e){}}
+$('start').onclick=start;
+$('btnMag').onclick=()=>{mode='mag';$('btnMag').classList.add('on');$('btnTrue').classList.remove('on');smoothed=null;render();};
+$('btnTrue').onclick=()=>{mode='true';$('btnTrue').classList.add('on');$('btnMag').classList.remove('on');smoothed=null;
+if(decl==null)$('status').textContent='True needs a GPS fix for declination — showing magnetic until then.';render();};
+$('calBtn').onclick=()=>{$('cal').classList.add('open');$('cal').scrollIntoView({behavior:'smooth'});};
+$('calDone').onclick=()=>$('cal').classList.remove('open');
+</script></body></html>
