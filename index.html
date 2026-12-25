@@ -23,11 +23,12 @@ button.secondary{background:#0e1622;border-color:#334155}
 ol{line-height:1.55;padding-left:22px}.note{color:#8fa3b8;font-size:13px;line-height:1.5}
 #status{text-align:center;color:#fbbf24;min-height:20px;font-size:14px}
 </style></head><body>
-<h1>🧭 Compass <span style="font-size:12px;color:#8fa3b8">v1.1.0</span></h1>
+<h1>🧭 Compass <span style="font-size:12px;color:#8fa3b8">v1.1.1</span></h1>
 <p class="sub">Ad-free heading dial · tailnet only · no account, no ads</p>
+<p class="sub" id="headerNote">Red needle at top = direction the top of your phone points. Big number = that heading in degrees (true, estimated). Rose turns under the needle so the letter under it is where you face.</p>
 <div class="card" id="mainCard">
 <div id="dialWrap"><div id="needle"></div><svg id="rose" viewBox="0 0 200 200"></svg></div>
-<div id="big">—°</div><div id="cardinal">Tap Start</div><div id="status"></div>
+<div id="big">—°</div><div id="cardinal">Starting…</div><div id="status"></div>
 <button id="start">Start compass</button>
 <button id="calBtn" class="secondary">Calibrate (figure-8)</button>
 </div>
@@ -82,17 +83,20 @@ if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading;src='iOS c
 else if(e.absolute&&typeof e.alpha==='number'){h=norm(360-e.alpha);src='absolute orientation';}
 else if(typeof e.alpha==='number'){h=norm(360-e.alpha);src='orientation (relative)';}
 if(h==null)return;magHeading=norm(h);lastAt=Date.now();$('status').textContent='';$('src').textContent=src;render();}
-async function start(){
+let started=false;
+async function start(fromLoad){if(started)return;
 let orientNote='';
 try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
-const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('status').textContent='Motion/orientation permission denied — allow it to use the compass.';return;}
+if(fromLoad){orientNote='Tap Start once to grant orientation permission (iOS only allows that prompt from a tap); location is asked on load. ';}
+else{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('status').textContent='Motion/orientation permission denied — allow it to use the compass.';return;}}
 orientNote='Orientation permission granted (iOS may remember an earlier grant for this site and not prompt again). ';}
 else orientNote='This browser exposes heading without a separate orientation prompt; on iOS the compass heading rides on the location grant. ';
 }catch(err){$('status').textContent='Permission error: '+err.message;return;}
+started=!fromLoad;
 window.addEventListener('deviceorientationabsolute',onOrient,true);
 window.addEventListener('deviceorientation',onOrient,true);
-$('start').textContent='Compass running';$('status').textContent=orientNote+'Location is asked separately and only sets declination/GPS course. Move the phone a little if the dial has not woken up.';
-if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{
+$('start').textContent=fromLoad?'Tap Start for orientation permission':'Compass running';$('status').textContent=orientNote+'Location is asked separately and only sets declination/GPS course. Move the phone a little if the dial has not woken up.';
+if(navigator.geolocation&&!window._geoWatch)window._geoWatch=navigator.geolocation.watchPosition(p=>{
 decl=declEst(p.coords.latitude,p.coords.longitude);
 const accM=p.coords.accuracy,ageS=Math.max(0,(Date.now()-p.timestamp)/1000);
 $('gpsacc').textContent=accM==null?'—':'±'+Math.round(accM*3.28084)+' ft';
@@ -102,7 +106,8 @@ $('gpssig').textContent='▁▂▄▆█'.slice(0,bars)+'░'.repeat(5-bars)+' '
 $('course').textContent=(p.coords.heading==null||isNaN(p.coords.heading))?'— (move)':Math.round(p.coords.heading)+'° '+cardinal(p.coords.heading);
 render();},()=>{$('course').textContent='no GPS';},{enableHighAccuracy:true,maximumAge:5000});
 try{await navigator.wakeLock.request('screen');}catch(e){}}
-$('start').onclick=start;
+$('start').onclick=()=>start(false);
+start(true); // permission/location on load: heading listeners + GPS prompt immediately; iOS orientation prompt needs the Start tap if never granted
 $('calBtn').onclick=()=>{$('cal').classList.add('open');$('cal').scrollIntoView({behavior:'smooth'});};
 $('calDone').onclick=()=>$('cal').classList.remove('open');
 </script></body></html>

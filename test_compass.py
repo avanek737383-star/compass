@@ -17,7 +17,8 @@ class T(unittest.TestCase):
         self.assertIn("overflow-x:hidden",html); self.assertIn("touch-action:pan-y",html)
         self.assertIn("width:min(100%,380px)",html)
         self.assertIn("Orientation permission granted",html)
+        self.assertIn("headerNote",html); self.assertIn("start(true)",html)
     def test_version(self):
-        self.assertEqual(open(os.path.join(BASE,"VERSION")).read().strip(),"1.1.0")
-        self.assertIn("v1.1.0",html)
+        self.assertEqual(open(os.path.join(BASE,"VERSION")).read().strip(),"1.1.1")
+        self.assertIn("v1.1.1",html)
 if __name__=="__main__": unittest.main()
