@@ -1,37 +1,47 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Compass</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<title>Compass</title><!-- v1.3.0 --><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
 <style>
-*{box-sizing:border-box}html,body{overflow-x:hidden;max-width:100%}body{margin:0;touch-action:pan-y;overscroll-behavior-x:none;font-family:-apple-system,system-ui,sans-serif;background:#070b12;color:#e5edf7;padding:92px 16px 32px}
-h1{font-size:22px;margin:0;text-align:center}.sub{color:#8fa3b8;font-size:13px;margin:6px auto 14px;text-align:center;line-height:1.5}
-h1,.sub,.card,.grid,body>.note{max-width:560px;margin-left:auto;margin-right:auto}
-.card{margin-bottom:14px}body>.note{margin-top:14px}
-.card{background:#0e1622;border:1px solid #1e2c3f;border-radius:20px;padding:16px}
-#dialWrap{position:relative;width:min(100%,400px);aspect-ratio:1;margin:6px auto}
-#rose{position:absolute;inset:0;transition:transform .12s linear}
-#lubber{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #38bdf8;z-index:2}
-#big{font-size:52px;font-weight:800;text-align:center;line-height:1}
-#cardinal{text-align:center;font-size:20px;color:#38bdf8;font-weight:700;margin-top:4px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.stat{background:#0e1622;border:1px solid #1e2c3f;border-radius:16px;padding:12px;text-align:center}
-.stat .l{font-size:11px;letter-spacing:.08em;color:#8fa3b8}.stat .v{font-size:20px;font-weight:700;margin-top:4px}
-button{background:#12314d;color:#e5edf7;border:1px solid #2563eb;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;width:100%;margin-top:10px}
-button.secondary{background:#0e1622;border-color:#334155}
+:root{color-scheme:light dark;--bg:#070b12;--card:#0e1622;--border:#1e2c3f;--text:#e5edf7;--muted:#8fa3b8;--accent:#38bdf8;--btn:#12314d;--btnborder:#2563eb;--warn:#fbbf24}
+@media (prefers-color-scheme:light){:root{--bg:#eef2f7;--card:#ffffff;--border:#cbd5e1;--text:#0f172a;--muted:#64748b;--accent:#0284c7;--btn:#dbeafe;--btnborder:#2563eb;--warn:#b45309}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;overflow:hidden;touch-action:pan-y;overscroll-behavior:none;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px}
+#mainCard{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+#dialWrap{position:relative;width:min(100%,calc(100dvh - 500px));min-width:180px;aspect-ratio:1;margin:auto 0}
+#rose{position:absolute;inset:0;width:100%;height:100%;transition:transform .12s linear}
+#lubber{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid var(--accent);z-index:2}
+#big{font-size:clamp(40px,7dvh,68px);font-weight:800;text-align:center;line-height:1}
+#cardinal{text-align:center;font-size:clamp(17px,3dvh,24px);color:var(--accent);font-weight:700;margin-top:4px}
+#status{text-align:center;color:var(--warn);min-height:20px;font-size:14px;margin-top:4px}
+.btnRow{display:flex;gap:10px;width:100%;margin-top:10px}
+button{background:var(--btn);color:var(--text);border:1px solid var(--btnborder);border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;flex:1;cursor:pointer}
+button.secondary{background:var(--card);border-color:var(--border)}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:9px;text-align:center}
+.stat .l{font-size:11px;letter-spacing:.08em;color:var(--muted)}.stat .v{font-size:clamp(17px,2.6dvh,26px);font-weight:700;margin-top:3px}
 .stale{opacity:.45}
-#cal{display:none}#cal.open{display:block}
+#cal{display:none;position:fixed;inset:12px;z-index:5;overflow:auto;max-width:560px;margin-inline:auto}
+#cal.open{display:block}
 #fig8{font-size:64px;text-align:center;animation:fig8 2.4s ease-in-out infinite}
 @keyframes fig8{0%,100%{transform:translate(-46px,10px) rotate(-18deg)}25%{transform:translate(0,-14px) rotate(0)}50%{transform:translate(46px,10px) rotate(18deg)}75%{transform:translate(0,-14px) rotate(0)}}
-ol{line-height:1.55;padding-left:22px}.note{color:#8fa3b8;font-size:13px;line-height:1.5}
-#status{text-align:center;color:#fbbf24;min-height:20px;font-size:14px}
+ol{line-height:1.55;padding-left:22px}.note{color:var(--muted);font-size:13px;line-height:1.5}
+#calDone{width:100%;margin-top:10px}
+@media (min-width:760px){
+body{grid-template-columns:minmax(0,1fr) minmax(300px,26vw);grid-template-rows:minmax(0,1fr)}
+#dialWrap{width:min(100%,calc(100dvh - 235px))}
+.grid{grid-template-rows:repeat(4,minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;justify-content:center}
+.btnRow{max-width:560px}
+}
 </style></head><body>
-<h1>🧭 Compass <span style="font-size:12px;color:#8fa3b8">v1.2.0</span></h1>
-<p class="sub" id="headerNote">Long red needle points north, long white needle points south. The degree number and letter under the blue marker at the top — and the big number below the dial — show the direction the top of your phone points (true, estimated).</p>
 <div class="card" id="mainCard">
 <div id="dialWrap"><div id="lubber"></div><svg id="rose" viewBox="0 0 240 240" role="img" aria-label="Compass dial with degree markings"></svg></div>
 <div id="big">—°</div><div id="cardinal">Starting…</div><div id="status"></div>
-<button id="start">Start compass</button>
-<button id="calBtn" class="secondary">Calibrate (figure-8)</button>
+<div class="btnRow" id="btnRow" hidden><button id="start" hidden>Start compass</button>
+<button id="calBtn" class="secondary" hidden>Calibrate (figure-8)</button></div>
 </div>
 <div class="card" id="cal"><div id="fig8">∞</div><h2 style="text-align:center;margin:4px">Figure-8 calibration</h2>
 <ol><li>Move away from cars, speakers, magnets, and metal cases if you can.</li>
@@ -50,21 +60,25 @@ ol{line-height:1.55;padding-left:22px}.note{color:#8fa3b8;font-size:13px;line-he
 <div class="stat"><div class="l">GPS ACCURACY</div><div class="v" id="gpsacc">—</div></div>
 <div class="stat"><div class="l">GPS SIGNAL</div><div class="v" id="gpssig">—</div></div>
 </div>
-<p class="note">Heading accuracy is whatever iOS reports in ACCURACY above (magnetometer, disturbed by metal/magnets); true adds a declination estimate on top. True heading = magnetic + local declination (east positive), estimated from your GPS position (CONUS fit, ~±2°) — not survey grade. GPS course is your direction of travel (true), only meaningful while moving. GPS signal bars are inferred from horizontal accuracy and fix freshness — iOS web does not expose satellite count or per-satellite signal, so this is an honest proxy, not a satellite meter. Last reading stays shown (dimmed) if updates pause — never a fake 0°.</p>
 <script>
 const $=id=>document.getElementById(id);
 let mode='true',magHeading=null,accuracy=null,decl=null,lastAt=0,smoothed=null;
-// build rose
-(function(){const svg=$('rose'),C=120;let h='<circle cx="120" cy="120" r="94" fill="#0b1220" stroke="#334155" stroke-width="3"/>';
+// build rose (palette follows the system light/dark scheme)
+const scheme=window.matchMedia('(prefers-color-scheme: dark)');
+function buildRose(){const svg=$('rose'),C=120,dark=scheme.matches;
+const pal=dark?{face:'#0b1220',ring:'#334155',maj:'#e5edf7',min:'#64748b',deg:'#cbd5e1',card:'#e5edf7',halo:'#0f172a',south:'#ffffff',center:'#0f172a'}
+:{face:'#ffffff',ring:'#94a3b8',maj:'#0f172a',min:'#94a3b8',deg:'#334155',card:'#0f172a',halo:'#ffffff',south:'#e2e8f0',center:'#ffffff'};
+let h=`<circle cx="120" cy="120" r="94" fill="${pal.face}" stroke="${pal.ring}" stroke-width="3"/>`;
 for(let d=0;d<360;d+=5){const a=d*Math.PI/180,maj=d%45===0,mid=d%15===0,r1=maj?74:(mid?80:86);
-h+=`<line x1="${C+r1*Math.sin(a)}" y1="${C-r1*Math.cos(a)}" x2="${C+92*Math.sin(a)}" y2="${C-92*Math.cos(a)}" stroke="${maj?'#e5edf7':'#64748b'}" stroke-width="${maj?3:1.4}"/>`;}
+h+=`<line x1="${C+r1*Math.sin(a)}" y1="${C-r1*Math.cos(a)}" x2="${C+92*Math.sin(a)}" y2="${C-92*Math.cos(a)}" stroke="${maj?pal.maj:pal.min}" stroke-width="${maj?3:1.4}"/>`;}
 for(let d=0;d<360;d+=30){const a=d*Math.PI/180,x=C+107*Math.sin(a),y=C-107*Math.cos(a);
-h+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#cbd5e1" transform="rotate(${d} ${x} ${y})">${d}</text>`;}
-h+='<polygon id="needleNorth" points="120,28 112,120 128,120" fill="#e11d48" stroke="#0f172a" stroke-width="1.5"/>';
-h+='<polygon id="needleSouth" points="120,212 112,120 128,120" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>';
-[['N',0,'#ffffff',22],['NE',45,'#e5edf7',13],['E',90,'#e5edf7',18],['SE',135,'#e5edf7',13],['S',180,'#e5edf7',18],['SW',225,'#e5edf7',13],['W',270,'#e5edf7',18],['NW',315,'#e5edf7',13]].forEach(([t,d,c,s])=>{const a=d*Math.PI/180,x=C+58*Math.sin(a),y=C-58*Math.cos(a);
-h+=`<text x="${x}" y="${y+s/3}" text-anchor="middle" font-size="${s}" font-weight="800" fill="${c}" stroke="#0f172a" stroke-width="3" paint-order="stroke" transform="rotate(${d} ${x} ${y})">${t}</text>`;});
-h+='<circle cx="120" cy="120" r="8" fill="#0f172a" stroke="#e5edf7" stroke-width="2"/>';svg.innerHTML=h;})();
+h+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${pal.deg}" transform="rotate(${d} ${x} ${y})">${d}</text>`;}
+h+=`<polygon id="needleNorth" points="120,28 112,120 128,120" fill="#e11d48" stroke="#0f172a" stroke-width="1.5"/>`;
+h+=`<polygon id="needleSouth" points="120,212 112,120 128,120" fill="${pal.south}" stroke="#0f172a" stroke-width="1.5"/>`;
+[['N',0,22],['NE',45,13],['E',90,18],['SE',135,13],['S',180,18],['SW',225,13],['W',270,18],['NW',315,13]].forEach(([t,d,s])=>{const a=d*Math.PI/180,x=C+58*Math.sin(a),y=C-58*Math.cos(a);
+h+=`<text x="${x}" y="${y+s/3}" text-anchor="middle" font-size="${s}" font-weight="800" fill="${pal.card}" stroke="${pal.halo}" stroke-width="3" paint-order="stroke" transform="rotate(${d} ${x} ${y})">${t}</text>`;});
+h+=`<circle cx="120" cy="120" r="8" fill="${pal.center}" stroke="${pal.maj}" stroke-width="2"/>`;svg.innerHTML=h;}
+buildRose();scheme.addEventListener('change',buildRose);
 const card16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const cardinal=d=>card16[Math.round(((d%360)+360)%360/22.5)%16];
 const norm=d=>((d%360)+360)%360;
@@ -87,21 +101,33 @@ function onOrient(e){let h=null,src=null;
 if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading;src='iOS compass';accuracy=e.webkitCompassAccuracy;}
 else if(e.absolute&&typeof e.alpha==='number'){h=norm(360-e.alpha);src='absolute orientation';}
 else if(typeof e.alpha==='number'){h=norm(360-e.alpha);src='orientation (relative)';}
-if(h==null)return;magHeading=norm(h);lastAt=Date.now();if(!window._live){window._live=1;$('status').textContent='Heading live — orientation OK. Location only sets true-heading declination and GPS course.';}$('src').textContent=src;render();}
+if(h==null)return;magHeading=norm(h);lastAt=Date.now();if(!window._live){window._live=1;$('status').textContent='Heading live';}$('src').textContent=src;render();}
 let started=false,listenersAdded=false;
+// Aero app-ification (Dec 27, 2026): the orientation-permission button
+// only exists where there is a sensor to grant — iOS exposes
+// requestPermission, other phones are touch + DeviceOrientationEvent.
+// A desktop browser has neither need nor sensor, so no button there.
+const needsPermission=typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
+const hasTouch=window.matchMedia('(pointer: coarse)').matches||'ontouchstart' in window;
+const sensorCapable=needsPermission||(hasTouch&&typeof DeviceOrientationEvent!=='undefined');
+function syncButtons(){$('start').hidden=!needsPermission||started;$('calBtn').hidden=!sensorCapable;
+$('btnRow').hidden=$('start').hidden&&$('calBtn').hidden;}
+syncButtons();
+if(!sensorCapable){$('cardinal').textContent='No heading sensor here';
+$('status').textContent='Open Compass on your phone for a live heading.';}
 async function start(fromLoad){if(started)return;
 let orientNote='';
 try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
-if(fromLoad){orientNote='Orientation: tap Start once to grant iOS motion permission (iOS only allows that prompt from a tap). Location is asked on load. ';}
+if(fromLoad){orientNote='Tap Start once to grant iOS motion permission. ';}
 else{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('status').textContent='Motion/orientation permission denied — allow it to use the compass.';return;}
-orientNote='Orientation permission granted (iOS may remember an earlier grant for this site and not prompt again). ';}}
-else orientNote='Orientation: this browser does not need a separate prompt. ';
+orientNote='Orientation permission granted. ';}}
+else orientNote='';
 }catch(err){$('status').textContent='Permission error: '+err.message;return;}
 started=!fromLoad;
 if(!listenersAdded){listenersAdded=true;
 window.addEventListener('deviceorientationabsolute',onOrient,true);
 window.addEventListener('deviceorientation',onOrient,true);}
-$('start').textContent=(fromLoad&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)?'Tap Start for orientation permission':'Compass running';$('status').textContent=orientNote+'Location is asked separately and only sets declination/GPS course. Move the phone a little if the dial has not woken up.';
+syncButtons();if(sensorCapable)$('status').textContent=orientNote+'Move the phone a little if the dial has not woken up.';
 if(navigator.geolocation&&!window._geoWatch)window._geoWatch=navigator.geolocation.watchPosition(p=>{
 decl=declEst(p.coords.latitude,p.coords.longitude);
 const accM=p.coords.accuracy,ageS=Math.max(0,(Date.now()-p.timestamp)/1000);
@@ -110,10 +136,10 @@ let bars=accM==null?0:accM<=5?5:accM<=10?4:accM<=20?3:accM<=50?2:1;
 if(ageS>15)bars=Math.max(0,bars-2);else if(ageS>8)bars=Math.max(0,bars-1);
 $('gpssig').textContent='▁▂▄▆█'.slice(0,bars)+'░'.repeat(5-bars)+' '+bars+'/5';
 $('course').textContent=(p.coords.heading==null||isNaN(p.coords.heading))?'— (move)':Math.round(p.coords.heading)+'° '+cardinal(p.coords.heading);
-render();},()=>{$('course').textContent='no GPS';if(decl==null)$('status').textContent='Location denied or unavailable — dial shows magnetic heading until GPS declination arrives.';},{enableHighAccuracy:true,maximumAge:5000});
+render();},()=>{$('course').textContent='no GPS';if(decl==null&&sensorCapable)$('status').textContent='Location unavailable — magnetic heading until GPS arrives.';},{enableHighAccuracy:true,maximumAge:5000});
 try{await navigator.wakeLock.request('screen');}catch(e){}}
 $('start').onclick=()=>start(false);
 start(true); // permission/location on load: heading listeners + GPS prompt immediately; iOS orientation prompt needs the Start tap if never granted
-$('calBtn').onclick=()=>{$('cal').classList.add('open');$('cal').scrollIntoView({behavior:'smooth'});};
+$('calBtn').onclick=()=>$('cal').classList.add('open');
 $('calDone').onclick=()=>$('cal').classList.remove('open');
 </script></body></html>
